@@ -1,0 +1,15 @@
+{
+  "_comment": "Minimum valid instance: 1 course, 2 consecutive slots for a single 2-period lecture.",
+  "courses": [
+    {
+      "id": "CS101",
+      "name": "Intro to CS",
+      "instructor": "Kolesnikov",
+      "studentGroups": ["BSCS-Y1"]
+    }
+  ],
+  "slots": [
+    {"id": 1, "label": "Mon 09:00–10:30", "day": "Mon", "period": 0},
+    {"id": 2, "label": "Mon 10:45–12:15", "day": "Mon", "period": 1}
+  ]
+}

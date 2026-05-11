@@ -1,0 +1,100 @@
+{
+  "courses": [
+    {
+      "id": "CS101",
+      "name": "Intro to CS",
+      "instructor": "Kolesnikov",
+      "teacherAssistants": ["Marchenko"],
+      "studentGroups": ["BSCS-Y1"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 2,
+      "preferredDays": {"Mon": 5, "Wed": 3},
+      "preferredRooms": {"305": 4, "301": 2}
+    },
+    {
+      "id": "CS201",
+      "name": "Data Structures",
+      "instructor": "Kolesnikov",
+      "teacherAssistants": ["Marchenko", "Sydor"],
+      "studentGroups": ["BSCS-Y2"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 2,
+      "preferredDays": {"Tue": 4, "Thu": 2},
+      "preferredRooms": {"310": 5}
+    },
+    {
+      "id": "CS301",
+      "name": "Algorithms",
+      "instructor": "Petrenko",
+      "teacherAssistants": ["Sydor"],
+      "studentGroups": ["BSCS-Y2", "BSCS-Y3"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 1
+    },
+    {
+      "id": "MATH101",
+      "name": "Calculus I",
+      "instructor": "Ivanova",
+      "teacherAssistants": [],
+      "studentGroups": ["BSCS-Y1", "BSIT-Y1"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 2
+    },
+    {
+      "id": "MATH201",
+      "name": "Linear Algebra",
+      "instructor": "Ivanova",
+      "teacherAssistants": ["Bondar"],
+      "studentGroups": ["BSCS-Y2"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 1
+    },
+    {
+      "id": "ENG101",
+      "name": "Technical Writing",
+      "instructor": "Shevchenko",
+      "teacherAssistants": [],
+      "studentGroups": ["BSCS-Y1", "BSIT-Y1"],
+      "lectureSlotCount": 1,
+      "meetingsPerWeek": 1,
+      "preferredDays": {"Fri": 5},
+      "preferredRooms": {"405": 3}
+    },
+    {
+      "id": "DB101",
+      "name": "Database Systems",
+      "instructor": "Petrenko",
+      "teacherAssistants": ["Bondar"],
+      "studentGroups": ["BSCS-Y3"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 1
+    },
+    {
+      "id": "NET101",
+      "name": "Computer Networks",
+      "instructor": "Boyko",
+      "teacherAssistants": ["Koval"],
+      "studentGroups": ["BSIT-Y2"],
+      "lectureSlotCount": 1,
+      "meetingsPerWeek": 1
+    },
+    {
+      "id": "SE201",
+      "name": "Software Engineering",
+      "instructor": "Boyko",
+      "teacherAssistants": ["Koval", "Sydor"],
+      "studentGroups": ["BSCS-Y2", "BSIT-Y2"],
+      "lectureSlotCount": 2,
+      "meetingsPerWeek": 2
+    },
+    {
+      "id": "AI301",
+      "name": "Artificial Intelligence",
+      "instructor": "Petrenko",
+      "teacherAssistants": ["Marchenko"],
+      "studentGroups": ["BSCS-Y3"],
+      "lectureSlotCount": 1,
+      "meetingsPerWeek": 1
+    }
+  ]
+}

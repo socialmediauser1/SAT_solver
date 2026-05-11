@@ -1,0 +1,20 @@
+{
+  "courses": [
+    {"id":"CS101",  "name":"Intro to CS",       "instructor":"Kolesnikov","studentGroups":["BSCS-Y1"]},
+    {"id":"CS201",  "name":"Data Structures",   "instructor":"Kolesnikov","studentGroups":["BSCS-Y2"]},
+    {"id":"CS301",  "name":"Algorithms",         "instructor":"Petrenko",  "studentGroups":["BSCS-Y2","BSCS-Y3"]},
+    {"id":"MATH101","name":"Calculus I",         "instructor":"Ivanova",   "studentGroups":["BSCS-Y1"]},
+    {"id":"MATH201","name":"Linear Algebra",     "instructor":"Ivanova",   "studentGroups":["BSCS-Y2"]},
+    {"id":"ENG101", "name":"Technical Writing",  "instructor":"Shevchenko","studentGroups":["BSCS-Y1","BSIT-Y1"]}
+  ],
+  "slots": [
+    {"id":1,"label":"Mon 09:00–10:30","day":"Mon","period":0},
+    {"id":2,"label":"Mon 10:45–12:15","day":"Mon","period":1},
+    {"id":3,"label":"Mon 13:00–14:30","day":"Mon","period":2},
+    {"id":4,"label":"Mon 14:45–16:15","day":"Mon","period":3},
+    {"id":8,"label":"Tue 09:00–10:30","day":"Tue","period":0},
+    {"id":9,"label":"Tue 10:45–12:15","day":"Tue","period":1},
+    {"id":10,"label":"Tue 13:00–14:30","day":"Tue","period":2},
+    {"id":11,"label":"Tue 14:45–16:15","day":"Tue","period":3}
+  ]
+}

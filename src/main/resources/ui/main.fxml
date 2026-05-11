@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import edu.auk.sdt202.sat.ui.TimetableView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.auk.sdt202.sat.ui.MainController"
+            fx:id="root"
+            stylesheets="@styles.css">
+
+    
+    <top>
+        <MenuBar>
+            <Menu text="_File">
+                <MenuItem text="_New Instance"         onAction="#onNew"       accelerator="Ctrl+N"/>
+                <MenuItem text="_Choose JSON..."       onAction="#onChooseJson" accelerator="Ctrl+O"/>
+                <SeparatorMenuItem/>
+                <MenuItem text="Export _Result (HTML)..." onAction="#onExportResultHtml"/>
+                <SeparatorMenuItem/>
+                <MenuItem text="_Quit"                 onAction="#onQuit"      accelerator="Ctrl+Q"/>
+            </Menu>
+            <Menu text="_Solver">
+                <fx:define>
+                    <ToggleGroup fx:id="solverGroup"/>
+                </fx:define>
+                <RadioMenuItem fx:id="menuDpll" text="_DPLL (classical)" toggleGroup="$solverGroup" selected="true"/>
+                <RadioMenuItem fx:id="menuCdcl" text="_CDCL (improved)"  toggleGroup="$solverGroup"/>
+                <SeparatorMenuItem/>
+                <CheckMenuItem fx:id="menuVerboseStats" text="_Verbose stats"/>
+            </Menu>
+            <Menu text="_Help">
+                <MenuItem text="_About…" onAction="#onAbout"/>
+            </Menu>
+        </MenuBar>
+    </top>
+
+    
+    <left>
+        <VBox styleClass="sidebar" prefWidth="250" spacing="8">
+            <padding><Insets top="12" right="10" bottom="12" left="10"/></padding>
+
+            
+            <Label text="Courses" styleClass="section-label"/>
+            <ListView fx:id="courseList" VBox.vgrow="ALWAYS" prefHeight="200"/>
+            <HBox spacing="6">
+                <Button text="Add"    onAction="#onAddCourse"    HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Remove" onAction="#onRemoveCourse" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+
+            <Separator/>
+
+            
+            <Label text="Time Slots" styleClass="section-label"/>
+            <ListView fx:id="slotList" VBox.vgrow="ALWAYS" prefHeight="140"/>
+            <HBox spacing="6">
+                <Button text="Add"    onAction="#onAddSlot"      HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Remove" onAction="#onRemoveSlot"   HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+            <Button text="Generate Mon-Fri (all 35 slots)"
+                    onAction="#onGenerateSlots"
+                    maxWidth="Infinity" styleClass="generate-button"/>
+
+            <Separator/>
+
+            
+            <HBox alignment="CENTER" spacing="8">
+                <Button fx:id="btnSolve" text="Solve" styleClass="solve-button"
+                        onAction="#onSolve" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ProgressIndicator fx:id="solveProgress"
+                                   prefWidth="24" prefHeight="24"
+                                   maxWidth="24"  maxHeight="24"/>
+            </HBox>
+            <Button text="Simulate Algorithm"
+                    onAction="#onSimulate" maxWidth="Infinity"
+                    styleClass="simulate-button"/>
+        </VBox>
+    </left>
+
+    
+    <center>
+        <TimetableView fx:id="timetableView" styleClass="timetable-area"/>
+    </center>
+
+    
+    <bottom>
+        <HBox styleClass="status-bar" spacing="16" alignment="CENTER_LEFT">
+            <padding><Insets top="4" right="12" bottom="4" left="12"/></padding>
+            <Label fx:id="statusVars"    text="Variables: —"/>
+            <Label fx:id="statusClauses" text="Clauses: —"/>
+            <Label fx:id="statusSolver"  text="Solver: —"/>
+            <Label fx:id="statusResult"  text="Status: —"/>
+            <Label fx:id="statusTime"    text=""/>
+            <Label fx:id="statusExtra"   text="" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </bottom>
+</BorderPane>

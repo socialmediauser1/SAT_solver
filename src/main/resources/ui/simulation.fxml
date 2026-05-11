@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Rectangle?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.auk.sdt202.sat.ui.SimulationController"
+            stylesheets="@styles.css"
+            minWidth="950" minHeight="620">
+
+    
+    <top>
+        <VBox style="-fx-background-color: #1e1e2e; -fx-padding: 10 16 8 16; -fx-spacing: 4;">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <Label fx:id="lblSolverName" text="Solver — Live Simulation"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Slow"
+                       style="-fx-text-fill: #888; -fx-font-size: 11px;"/>
+                <Slider fx:id="speedSlider" min="0" max="100" value="25" prefWidth="130"
+                        style="-fx-control-inner-background: #444;"/>
+                <Label text="Fast"
+                       style="-fx-text-fill: #888; -fx-font-size: 11px;"/>
+                <Button fx:id="btnPause" text="Pause" onAction="#onPause" styleClass="solve-button"/>
+                <Button fx:id="btnStop"  text="Stop"  onAction="#onStop"
+                        styleClass="danger-button"/>
+            </HBox>
+            <HBox spacing="16" alignment="CENTER_LEFT">
+                <Label fx:id="lblFormula" text=""
+                       style="-fx-text-fill: #8888aa; -fx-font-size: 11px;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblStatus" text="Starting…"
+                       style="-fx-text-fill: #88cc88; -fx-font-size: 11px;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    
+    <center>
+        <HBox spacing="0">
+
+            
+            <VBox prefWidth="195" minWidth="150"
+                  style="-fx-background-color: #f7f7f7; -fx-border-color: #ddd; -fx-border-width: 0 1 0 0;">
+                <padding><Insets top="10" right="8" bottom="8" left="8"/></padding>
+                <Label text="Assignment State"
+                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #333;"/>
+                <Label text="Each cell = one variable"
+                       style="-fx-font-size: 10px; -fx-text-fill: #999; -fx-padding: 0 0 6 0;"/>
+                <ScrollPane fx:id="matrixScroll" fitToWidth="true" VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: transparent; -fx-padding: 0;">
+                    <TilePane fx:id="varGrid" hgap="3" vgap="3" prefColumns="11"
+                              style="-fx-padding: 4; -fx-background-color: transparent;"/>
+                </ScrollPane>
+
+                
+                <Separator style="-fx-padding: 6 0 0 0;"/>
+                <Label text="Legend"
+                       style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #555; -fx-padding: 6 0 3 0;"/>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#4E79A7" arcWidth="2" arcHeight="2"/>
+                    <Label text="Decision = true"  style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#F28E2B" arcWidth="2" arcHeight="2"/>
+                    <Label text="Decision = false" style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#59A14F" arcWidth="2" arcHeight="2"/>
+                    <Label text="Propagated = true"  style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#E15759" arcWidth="2" arcHeight="2"/>
+                    <Label text="Propagated = false" style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#76B7B2" arcWidth="2" arcHeight="2"/>
+                    <Label text="Pure lit = true"  style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#EDC948" arcWidth="2" arcHeight="2"/>
+                    <Label text="Pure lit = false" style="-fx-font-size: 10px;"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Rectangle width="11" height="11" fill="#cccccc" arcWidth="2" arcHeight="2"/>
+                    <Label text="Unassigned" style="-fx-font-size: 10px;"/>
+                </HBox>
+            </VBox>
+
+            
+            <VBox HBox.hgrow="ALWAYS"
+                  style="-fx-background-color: white; -fx-border-color: #ddd; -fx-border-width: 0 1 0 0;">
+                <padding><Insets top="10" right="0" bottom="0" left="10"/></padding>
+                <Label text="Solver Trace"
+                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #333;"/>
+                <Label text="Every algorithmic step logged in real time"
+                       style="-fx-font-size: 10px; -fx-text-fill: #999; -fx-padding: 0 0 6 0;"/>
+                <ListView fx:id="eventLog" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            
+            <VBox prefWidth="215" minWidth="180"
+                  style="-fx-background-color: #f4f4f8;">
+                <padding><Insets top="10" right="8" bottom="8" left="8"/></padding>
+
+                
+                <Label text="Decision Stack"
+                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #333;"/>
+                <Label text="Top = deepest active level"
+                       style="-fx-font-size: 10px; -fx-text-fill: #999; -fx-padding: 0 0 4 0;"/>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" prefHeight="280"
+                            style="-fx-background-color: transparent; -fx-padding: 0;">
+                    <VBox fx:id="stackContainer" spacing="5"
+                          style="-fx-padding: 4; -fx-background-color: transparent;"/>
+                </ScrollPane>
+
+                <Separator/>
+
+                
+                <Label text="Statistics"
+                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #333; -fx-padding: 8 0 5 0;"/>
+                <GridPane hgap="10" vgap="5">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                        <ColumnConstraints minWidth="36" hgrow="NEVER"/>
+                    </columnConstraints>
+                    <Label text="Decisions:"    GridPane.columnIndex="0" GridPane.rowIndex="0"
+                           style="-fx-text-fill: #555; -fx-font-size: 12px;"/>
+                    <Label fx:id="statDecisions" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                           text="0" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+
+                    <Label text="Propagations:" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                           style="-fx-text-fill: #555; -fx-font-size: 12px;"/>
+                    <Label fx:id="statPropagations" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                           text="0" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+
+                    <Label text="Conflicts:"   GridPane.columnIndex="0" GridPane.rowIndex="2"
+                           style="-fx-text-fill: #c0392b; -fx-font-size: 12px;"/>
+                    <Label fx:id="statConflicts" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                           text="0" style="-fx-font-weight: bold; -fx-text-fill: #c0392b; -fx-font-size: 12px;"/>
+
+                    <Label text="Backtracks:"  GridPane.columnIndex="0" GridPane.rowIndex="3"
+                           style="-fx-text-fill: #e67e22; -fx-font-size: 12px;"/>
+                    <Label fx:id="statBacktracks" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                           text="0" style="-fx-font-weight: bold; -fx-text-fill: #e67e22; -fx-font-size: 12px;"/>
+
+                    <Label text="Learned:"     GridPane.columnIndex="0" GridPane.rowIndex="4"
+                           style="-fx-text-fill: #8e44ad; -fx-font-size: 12px;"/>
+                    <Label fx:id="statLearned" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                           text="0" style="-fx-font-weight: bold; -fx-text-fill: #8e44ad; -fx-font-size: 12px;"/>
+                </GridPane>
+            </VBox>
+
+        </HBox>
+    </center>
+
+</BorderPane>

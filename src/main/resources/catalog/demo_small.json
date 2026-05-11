@@ -1,0 +1,16 @@
+{
+  "courses": [
+    {"id": "CS101",  "name": "Intro to CS",       "instructor": "Kolesnikov", "studentGroups": ["BSCS-Y1"]},
+    {"id": "CS201",  "name": "Data Structures",   "instructor": "Petrenko",   "studentGroups": ["BSCS-Y2"]},
+    {"id": "MATH101","name": "Calculus I",         "instructor": "Ivanova",    "studentGroups": ["BSCS-Y1","BSIT-Y1"]},
+    {"id": "ENG101", "name": "Technical Writing",  "instructor": "Shevchenko","studentGroups": ["BSCS-Y2","BSIT-Y2"]}
+  ],
+  "slots": [
+    {"id":1,"label":"Mon 09:00–10:30","day":"Mon","period":0},
+    {"id":2,"label":"Mon 10:45–12:15","day":"Mon","period":1},
+    {"id":3,"label":"Mon 13:00–14:30","day":"Mon","period":2},
+    {"id":8,"label":"Tue 09:00–10:30","day":"Tue","period":0},
+    {"id":9,"label":"Tue 10:45–12:15","day":"Tue","period":1},
+    {"id":10,"label":"Tue 13:00–14:30","day":"Tue","period":2}
+  ]
+}

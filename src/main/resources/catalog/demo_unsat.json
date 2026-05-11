@@ -1,0 +1,12 @@
+{
+  "_comment": "UNSAT: Kolesnikov teaches 3 courses but only one 3-hour block exists.",
+  "courses": [
+    {"id": "CS101", "name": "Intro to CS",     "instructor": "Kolesnikov", "studentGroups": ["BSCS-Y1"]},
+    {"id": "CS201", "name": "Data Structures", "instructor": "Kolesnikov", "studentGroups": ["BSCS-Y2"]},
+    {"id": "CS301", "name": "Algorithms",      "instructor": "Kolesnikov", "studentGroups": ["BSCS-Y3"]}
+  ],
+  "slots": [
+    {"id":1,"label":"Mon 09:00–10:30","day":"Mon","period":0},
+    {"id":2,"label":"Mon 10:45–12:15","day":"Mon","period":1}
+  ]
+}

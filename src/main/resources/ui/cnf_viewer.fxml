@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.auk.sdt202.sat.ui.CnfViewerController"
+      spacing="10" prefWidth="620" prefHeight="500"
+      stylesheets="@styles.css">
+    <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+
+    <Label text="Generated CNF (DIMACS format)" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+
+    <TextArea fx:id="textArea" editable="false" VBox.vgrow="ALWAYS"
+              style="-fx-font-family: 'Monospaced'; -fx-font-size: 12px;"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Copy to clipboard" onAction="#onCopy"/>
+        <Button text="Save as .cnf…"     onAction="#onSave" styleClass="solve-button"/>
+        <Button text="Close"             onAction="#onClose"/>
+    </HBox>
+</VBox>
