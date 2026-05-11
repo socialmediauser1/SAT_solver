@@ -234,6 +234,9 @@ New-TimetableScreenshot $img1
 New-SimulationScreenshot $img2
 New-TestScreenshot $img3
 
+python (Join-Path $repoRoot "tools\build_final_report_docx.py")
+exit $LASTEXITCODE
+
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 $doc = $word.Documents.Add()
@@ -649,7 +652,7 @@ Add-Para "Committed revision: $commitHash"
 
 $docxPath = Join-Path $outDir "SDT202_SAT_Course_Scheduler_Final_Report.docx"
 $pdfPath = Join-Path $outDir "SDT202_SAT_Course_Scheduler_Final_Report.pdf"
-$doc.SaveAs([ref]$docxPath, [ref]16)
+$doc.SaveAs2($docxPath, 16)
 try {
     $doc.ExportAsFixedFormat($pdfPath, 17)
 } catch {
