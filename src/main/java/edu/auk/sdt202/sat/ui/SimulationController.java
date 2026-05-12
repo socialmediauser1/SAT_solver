@@ -59,7 +59,10 @@ public class SimulationController {
     private final ObservableList<SimEvent> events = FXCollections.observableArrayList();
     private final Set<Integer> trueVariables = new LinkedHashSet<>();
 
-    private volatile long    stepDelayMs = 350;
+    private static final long MAX_STEP_DELAY_MS = 600;
+    private static final long MIN_STEP_DELAY_MS = 2;
+
+    private volatile long    stepDelayMs = delayForSpeed(25);
     private volatile boolean isPaused    = false;
     private volatile boolean isCancelled = false;
     private final ReentrantLock lock    = new ReentrantLock();
@@ -110,10 +113,8 @@ public class SimulationController {
             }
         });
 
-        speedSlider.valueProperty().addListener((obs, o, val) -> {
-            
-            stepDelayMs = (long) (1800 * Math.pow(0.006, val.doubleValue() / 100.0));
-        });
+        stepDelayMs = delayForSpeed(speedSlider.getValue());
+        speedSlider.valueProperty().addListener((obs, o, val) -> stepDelayMs = delayForSpeed(val.doubleValue()));
 
         SolverStepListener listener = buildListener();
         SatSolver solver = useCdcl ? new CdclSolver(listener) : new DpllSolver(listener);
@@ -188,6 +189,12 @@ public class SimulationController {
                 } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
             }
         };
+    }
+
+    private static long delayForSpeed(double sliderValue) {
+        double clamped = Math.max(0.0, Math.min(100.0, sliderValue));
+        return Math.round(MAX_STEP_DELAY_MS
+                * Math.pow((double) MIN_STEP_DELAY_MS / MAX_STEP_DELAY_MS, clamped / 100.0));
     }
 
     

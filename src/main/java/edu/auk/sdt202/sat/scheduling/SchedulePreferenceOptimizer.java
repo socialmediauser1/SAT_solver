@@ -44,8 +44,7 @@ public final class SchedulePreferenceOptimizer {
                                   int candidateLimit) {
         CnfFormula working = copyFormula(encoded.formula());
         SatResult best = null;
-        int bestScore = Integer.MIN_VALUE;
-        int bestEarlyScore = Integer.MIN_VALUE;
+        ScheduleQuality bestQuality = null;
         List<ScheduleDecoder.Entry> bestEntries = List.of();
         int checked = 0;
 
@@ -54,7 +53,8 @@ public final class SchedulePreferenceOptimizer {
             if (!candidate.isSat()) {
                 return best == null
                         ? new Result(candidate, 0, checked)
-                        : new Result(best, bestScore, checked, bestEntries);
+                        : new Result(best, bestQuality == null ? 0 : bestQuality.preferenceScore(),
+                                checked, bestEntries);
             }
 
             checked++;
@@ -64,18 +64,15 @@ public final class SchedulePreferenceOptimizer {
                 addBlockingClause(working, instance, encoded.map(), modelEntries);
                 continue;
             }
-            List<ScheduleDecoder.Entry> entries = compactEarlier(instance, modelEntries);
+            List<ScheduleDecoder.Entry> entries = improveSchedule(instance, modelEntries);
             if (!ScheduleMoveValidator.validateComplete(instance, entries).accepted()) {
                 addBlockingClause(working, instance, encoded.map(), modelEntries);
                 continue;
             }
-            int score = SchedulePreferenceScorer.score(entries);
-            int earlyScore = earlySlotScore(instance, entries);
-            if (best == null || score > bestScore
-                    || (score == bestScore && earlyScore > bestEarlyScore)) {
+            ScheduleQuality quality = quality(instance, entries);
+            if (best == null || quality.isBetterThan(bestQuality)) {
                 best = candidate;
-                bestScore = score;
-                bestEarlyScore = earlyScore;
+                bestQuality = quality;
                 bestEntries = entries;
             }
 
@@ -85,7 +82,7 @@ public final class SchedulePreferenceOptimizer {
         if (best == null) {
             return new Result(SatResult.unsat(new SolverStats()), 0, checked);
         }
-        return new Result(best, bestScore == Integer.MIN_VALUE ? 0 : bestScore, checked, bestEntries);
+        return new Result(best, bestQuality == null ? 0 : bestQuality.preferenceScore(), checked, bestEntries);
     }
 
     private static CnfFormula copyFormula(CnfFormula formula) {
@@ -113,45 +110,61 @@ public final class SchedulePreferenceOptimizer {
         formula.addClause(clause);
     }
 
-    private static List<ScheduleDecoder.Entry> compactEarlier(SchedulingInstance instance,
-                                                              List<ScheduleDecoder.Entry> entries) {
-        List<ScheduleDecoder.Entry> compacted = new ArrayList<>(entries);
-        int currentPreferenceScore = SchedulePreferenceScorer.score(compacted);
+    private static List<ScheduleDecoder.Entry> improveSchedule(SchedulingInstance instance,
+                                                               List<ScheduleDecoder.Entry> entries) {
+        List<ScheduleDecoder.Entry> improvedEntries = new ArrayList<>(entries);
+        ScheduleQuality currentQuality = quality(instance, improvedEntries);
         boolean improved;
 
         do {
             improved = false;
-            List<ScheduleDecoder.Entry> ordered = new ArrayList<>(compacted);
+            List<ScheduleDecoder.Entry> ordered = new ArrayList<>(improvedEntries);
             ordered.sort(Comparator
                     .comparingInt((ScheduleDecoder.Entry entry) -> instance.slots().indexOf(entry.slot()))
                     .thenComparing(entry -> entry.course().id())
                     .thenComparing(entry -> entry.room().id()));
 
             for (ScheduleDecoder.Entry entry : ordered) {
-                int entryIndex = compacted.indexOf(entry);
+                int entryIndex = improvedEntries.indexOf(entry);
                 if (entryIndex < 0) continue;
 
                 int currentSlotIndex = instance.slots().indexOf(entry.slot());
-                for (int targetIndex = 0; targetIndex < currentSlotIndex; targetIndex++) {
-                    TimeSlot targetSlot = instance.slots().get(targetIndex);
-                    List<ScheduleDecoder.Entry> proposed = new ArrayList<>(compacted);
-                    proposed.set(entryIndex, new ScheduleDecoder.Entry(entry.course(), targetSlot, entry.room()));
+                List<ScheduleDecoder.Entry> bestProposal = null;
+                ScheduleQuality bestProposalQuality = currentQuality;
 
-                    if (!ScheduleMoveValidator.validateComplete(instance, proposed).accepted()) continue;
+                for (int targetIndex = 0; targetIndex < instance.slots().size(); targetIndex++) {
+                    if (targetIndex == currentSlotIndex) continue;
+                    for (Room targetRoom : instance.rooms()) {
+                        TimeSlot targetSlot = instance.slots().get(targetIndex);
+                        List<ScheduleDecoder.Entry> proposed = new ArrayList<>(improvedEntries);
+                        proposed.set(entryIndex, new ScheduleDecoder.Entry(entry.course(), targetSlot, targetRoom));
 
-                    int proposedPreferenceScore = SchedulePreferenceScorer.score(proposed);
-                    if (proposedPreferenceScore < currentPreferenceScore) continue;
+                        if (!ScheduleMoveValidator.validateComplete(instance, proposed).accepted()) continue;
 
-                    compacted = proposed;
-                    currentPreferenceScore = proposedPreferenceScore;
+                        ScheduleQuality proposedQuality = quality(instance, proposed);
+                        if (!proposedQuality.isBetterThan(bestProposalQuality)) continue;
+
+                        bestProposal = proposed;
+                        bestProposalQuality = proposedQuality;
+                    }
+                }
+
+                if (bestProposal != null) {
+                    improvedEntries = bestProposal;
+                    currentQuality = bestProposalQuality;
                     improved = true;
-                    break;
                 }
                 if (improved) break;
             }
         } while (improved);
 
-        return Collections.unmodifiableList(compacted);
+        return Collections.unmodifiableList(improvedEntries);
+    }
+
+    private static ScheduleQuality quality(SchedulingInstance instance, List<ScheduleDecoder.Entry> entries) {
+        return new ScheduleQuality(
+                SchedulePreferenceScorer.score(entries),
+                earlySlotScore(instance, entries));
     }
 
     private static int earlySlotScore(SchedulingInstance instance, List<ScheduleDecoder.Entry> entries) {
@@ -159,5 +172,13 @@ public final class SchedulePreferenceOptimizer {
         return entries.stream()
                 .mapToInt(entry -> maxIndex - instance.slots().indexOf(entry.slot()))
                 .sum();
+    }
+
+    private record ScheduleQuality(int preferenceScore, int earlySlotScore) {
+        boolean isBetterThan(ScheduleQuality other) {
+            if (other == null) return true;
+            if (preferenceScore != other.preferenceScore) return preferenceScore > other.preferenceScore;
+            return earlySlotScore > other.earlySlotScore;
+        }
     }
 }

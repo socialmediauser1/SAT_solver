@@ -2,6 +2,7 @@ package edu.auk.sdt202.sat;
 
 import edu.auk.sdt202.sat.io.InstanceJsonIo;
 import edu.auk.sdt202.sat.scheduling.*;
+import edu.auk.sdt202.sat.solver.CdclSolver;
 import edu.auk.sdt202.sat.solver.DpllSolver;
 import edu.auk.sdt202.sat.solver.SatResult;
 import org.junit.jupiter.api.Test;
@@ -286,8 +287,7 @@ class SchedulingEncoderTest {
 
         assertTrue(result.satResult().isSat());
         assertEquals(5, result.preferenceScore());
-        List<ScheduleDecoder.Entry> entries =
-                ScheduleDecoder.decodeFlat(inst, enc.map(), result.satResult().model());
+        List<ScheduleDecoder.Entry> entries = result.scheduledEntries();
         assertEquals("Tue", entries.getFirst().slot().day());
     }
 
@@ -331,6 +331,30 @@ class SchedulingEncoderTest {
         assertTrue(result.scheduledEntries().stream()
                 .anyMatch(entry -> entry.slot().period() == 0),
                 "A valid compacted schedule should use 09:00 when the first period is available");
+    }
+
+    @Test
+    void preferenceOptimizer_prioritizesPreferenceScoreWithDpllAndCdcl() {
+        Course cs101 = new Course("CS101", "Intro to CS", "Kolesnikov", Set.of("BSCS-Y1"),
+                Set.of("Marchenko"), 2, 2, Map.of("Mon", 5, "Wed", 3), Map.of("305", 4));
+        Course cs301 = new Course("CS301", "Algorithms", "Petrenko", Set.of("BSCS-Y2", "BSCS-Y3"),
+                Set.of("Sydor"), 1, 2);
+        Course math101 = new Course("MATH101", "Calculus I", "Ivanova", Set.of("BSCS-Y1", "BSIT-Y1"),
+                Set.of(), 2, 2);
+        SchedulingInstance inst = instance(List.of(cs101, cs301, math101), allStandardSlots());
+
+        SchedulingEncoder.EncodedInstance enc = SchedulingEncoder.encode(inst);
+        SchedulePreferenceOptimizer.Result dpllResult =
+                SchedulePreferenceOptimizer.optimize(inst, enc, DpllSolver::new, 20);
+        SchedulePreferenceOptimizer.Result cdclResult =
+                SchedulePreferenceOptimizer.optimize(inst, enc, CdclSolver::new, 20);
+
+        assertTrue(dpllResult.satResult().isSat());
+        assertTrue(cdclResult.satResult().isSat());
+        assertTrue(ScheduleMoveValidator.validateComplete(inst, dpllResult.scheduledEntries()).accepted());
+        assertTrue(ScheduleMoveValidator.validateComplete(inst, cdclResult.scheduledEntries()).accepted());
+        assertEquals(16, dpllResult.preferenceScore());
+        assertEquals(16, cdclResult.preferenceScore());
     }
 
     @Test
@@ -521,7 +545,7 @@ class SchedulingEncoderTest {
     }
 
     private void assertExampleSat(String fileName, boolean expectedSat) throws Exception {
-        SchedulingInstance inst = InstanceJsonIo.load(Path.of("examples", fileName));
+        SchedulingInstance inst = InstanceJsonIo.load(Path.of("src", "main", "resources", "catalog", fileName));
         SchedulingEncoder.EncodedInstance enc = SchedulingEncoder.encode(inst);
         assertEquals(expectedSat, solver.solve(enc.formula()).isSat(), fileName);
     }

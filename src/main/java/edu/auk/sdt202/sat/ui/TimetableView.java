@@ -9,8 +9,10 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Alert;
+import javafx.scene.Cursor;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.*;
 
@@ -235,8 +237,55 @@ public class TimetableView extends ScrollPane {
             "-fx-background-color: %s; -fx-text-fill: white; " +
             "-fx-background-radius: 6; -fx-font-size: 10px; " +
             "-fx-effect: dropshadow(gaussian, rgba(16,24,40,0.12), 6, 0, 0, 2);", color));
+        card.setCursor(Cursor.HAND);
+        card.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                showCourseDetails(entry, cellSlot);
+                event.consume();
+            }
+        });
         installDragSource(card, entry, cellSlot);
         return card;
+    }
+
+    private void showCourseDetails(ScheduleDecoder.Entry entry, TimeSlot cellSlot) {
+        Course course = entry.course();
+        Alert details = new Alert(Alert.AlertType.INFORMATION);
+        details.setTitle("Course Details");
+        details.setHeaderText(course.id() + " - " + course.name());
+        details.setContentText(courseDetails(entry, cellSlot));
+        details.getDialogPane().setMinWidth(460);
+        details.showAndWait();
+    }
+
+    private String courseDetails(ScheduleDecoder.Entry entry, TimeSlot cellSlot) {
+        Course course = entry.course();
+        List<String> lines = new ArrayList<>();
+        lines.add("Instructor: " + course.instructor());
+        lines.add("Student groups: " + valueSummary(course.studentGroups()));
+        lines.add("Teaching assistants: " + valueSummary(course.teacherAssistants()));
+        lines.add("Room: " + (entry.room() == null ? "Not assigned" : entry.room().id()));
+        lines.add("Start: " + entry.slot().label());
+        if (cellSlot != entry.slot()) {
+            lines.add("Shown in: " + cellSlot.label());
+        }
+        lines.add("Duration: " + (course.lectureSlotCount() == 1 ? "1.5 h" : "3 h"));
+        lines.add("Meetings: " + course.meetingsPerWeek() + " per week");
+        lines.add("Preferred days: " + weightedMapSummary(course.preferredDays()));
+        lines.add("Preferred rooms: " + weightedMapSummary(course.preferredRooms()));
+        return String.join("\n", lines);
+    }
+
+    private static String valueSummary(Collection<String> values) {
+        return values == null || values.isEmpty() ? "None" : String.join(", ", values);
+    }
+
+    private static String weightedMapSummary(Map<String, Integer> weights) {
+        if (weights == null || weights.isEmpty()) return "None";
+        return weights.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("None");
     }
 
     private void installDragSource(Label card, ScheduleDecoder.Entry entry, TimeSlot cellSlot) {

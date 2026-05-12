@@ -15,6 +15,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -218,17 +221,41 @@ public class MainController {
         dialog.setTitle("Add Courses");
         dialog.setHeaderText("Choose one or more courses:");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.getDialogPane().setPrefWidth(680);
+        dialog.getDialogPane().setMinWidth(620);
 
         Set<Course> selected = new LinkedHashSet<>();
         ListView<Course> list = new ListView<>(FXCollections.observableArrayList(available));
         list.setPrefHeight(300);
+        list.setPrefWidth(640);
         list.setCellFactory(view -> new ListCell<>() {
             private final CheckBox checkBox = new CheckBox();
+            private final Label title = new Label();
+            private final Label details = new Label();
+            private final VBox text = new VBox(3, title, details);
+            private final HBox row = new HBox(10, checkBox, text);
 
             {
+                title.setStyle("-fx-font-weight: 600;");
+                title.setWrapText(true);
+                details.setWrapText(true);
+                details.setStyle("-fx-text-fill: #52667a;");
+                text.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(text, Priority.ALWAYS);
+                row.setPadding(new Insets(5, 6, 5, 2));
+                row.setMaxWidth(Double.MAX_VALUE);
+
                 checkBox.setOnAction(event -> {
                     Course course = getItem();
                     if (course == null) return;
+                    if (checkBox.isSelected()) selected.add(course);
+                    else selected.remove(course);
+                    updateOkButton(dialog, selected);
+                });
+                row.setOnMouseClicked(event -> {
+                    Course course = getItem();
+                    if (course == null || checkBox.getBoundsInParent().contains(event.getX(), event.getY())) return;
+                    checkBox.setSelected(!checkBox.isSelected());
                     if (checkBox.isSelected()) selected.add(course);
                     else selected.remove(course);
                     updateOkButton(dialog, selected);
@@ -243,9 +270,10 @@ public class MainController {
                     setText(null);
                     return;
                 }
-                checkBox.setText(course.id() + " - " + course.name() + preferenceSummary(course));
+                title.setText(course.id() + " - " + course.name());
+                details.setText(coursePickerDetails(course));
                 checkBox.setSelected(selected.contains(course));
-                setGraphic(checkBox);
+                setGraphic(row);
                 setText(null);
             }
         });
@@ -287,6 +315,28 @@ public class MainController {
             parts.add("rooms " + weightedMapSummary(course.preferredRooms()));
         }
         return parts.isEmpty() ? "" : "  Pref: " + String.join("; ", parts);
+    }
+
+    private static String coursePickerDetails(Course course) {
+        List<String> parts = new ArrayList<>();
+        parts.add("Groups: " + valueSummary(course.studentGroups()));
+        parts.add("Instructor: " + course.instructor());
+        if (!course.teacherAssistants().isEmpty()) {
+            parts.add("TA: " + valueSummary(course.teacherAssistants()));
+        }
+        parts.add(course.lectureSlotCount() == 1 ? "1.5h" : "3h");
+        if (course.meetingsPerWeek() == 2) {
+            parts.add("2/wk");
+        }
+        String preferences = preferenceSummary(course).strip();
+        if (!preferences.isEmpty()) {
+            parts.add(preferences);
+        }
+        return String.join("  |  ", parts);
+    }
+
+    private static String valueSummary(Collection<String> values) {
+        return values == null || values.isEmpty() ? "None" : String.join(", ", values);
     }
 
     private static String weightedMapSummary(Map<String, Integer> weights) {
@@ -527,12 +577,6 @@ public class MainController {
         statusSolver.setText("Solver: " + solverName);
         statusResult.setText("Status: " + result.status());
         statusTime.setText("Time: " + result.stats().elapsedMillis() + " ms");
-        String preferenceSummary = "Preference score: " + optimized.preferenceScore()
-                + " (" + optimized.candidatesChecked() + " candidate"
-                + (optimized.candidatesChecked() == 1 ? "" : "s") + ")";
-        statusExtra.setText(menuVerboseStats.isSelected()
-                ? preferenceSummary + "  " + result.stats()
-                : preferenceSummary);
 
         if (result.isSat()) {
             lastSolvedInstance = instance;
@@ -544,10 +588,19 @@ public class MainController {
             adjustedSchedule = new MutableScheduleState(starts);
             currentPreferenceScore = optimized.preferenceScore();
             manuallyAdjusted = false;
+            String preferenceSummary = "Preference score: " + optimized.preferenceScore()
+                    + " (" + optimized.candidatesChecked() + " candidate"
+                    + (optimized.candidatesChecked() == 1 ? "" : "s") + ")";
+            statusExtra.setText(menuVerboseStats.isSelected()
+                    ? preferenceSummary + "  " + result.stats()
+                    : preferenceSummary);
             timetableView.setMoveHandler(this::handleManualMove);
             timetableView.showScheduleEntries(new ArrayList<>(instance.slots()),
                     adjustedSchedule.byOccupiedSlot(instance), buildColorMap(instance));
         } else {
+            statusExtra.setText(menuVerboseStats.isSelected()
+                    ? "Candidates checked: " + optimized.candidatesChecked() + "  " + result.stats()
+                    : "Candidates checked: " + optimized.candidatesChecked());
             clearSolvedResult();
             timetableView.showUnsat(new ArrayList<>(instance.slots()));
         }
